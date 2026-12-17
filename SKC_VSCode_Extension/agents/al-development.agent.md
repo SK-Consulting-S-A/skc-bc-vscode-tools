@@ -106,9 +106,15 @@ Before finishing any AL code block, verify:
 
 ## Feature Implementation Guide
 
+### Reserving a numbered AL object ID
+
+When a repository documents the `appObjectIdReservationProjects` / `reserveObjects` contract, load the `bc-object-id-reservation` skill before generating any new numbered AL declaration. Persist the stable request key first, reserve through the Microsoft-hosted Business Central MCP connection, and use the exact returned type, ID, and saved suffix. Do not use `al_getnextobjectid` or another local gap scan as a fallback in a reservation-enabled repository. Stop with a concrete setup, inventory, permission, or MCP discovery error instead.
+
+Ordinary edits, renames, and file moves within the same AL project do not reserve another ID. Moving a numbered declaration into another registered AL project must use that target project's reservation workflow.
+
 ### Adding a new table
 
-1. Pick the next available object ID from the project range (read from `app.json`).
+1. Resolve the object ID using the repository's reservation workflow when present; otherwise use `al_getnextobjectid` for an ordinary local-only project.
 2. Create `<Name><Suffix>.Table.al` inside the appropriate `Tables/` folder.
 3. Add `DataClassification` to every field.
 4. Create a matching page if user interaction is needed.
