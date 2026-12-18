@@ -49,6 +49,7 @@
     "skc"
   ],
   "activationEvents": [
+    "onStartupFinished",
     "onView:skcTranslationsView",
     "workspaceContains:**/app.json",
     "workspaceContains:**/*.cdsproj",
@@ -65,6 +66,12 @@
   "main": "./out/extension.js",
   "icon": "assets/Small_Logo.png",
   "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "skc.business-central-mcp",
+        "label": "SKC Business Central MCP (skc.lu)"
+      }
+    ],
     "viewsContainers": {
       "activitybar": [
         {
@@ -426,7 +433,7 @@
     "watch": "node scripts/build.js --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "node scripts/test-xlf-status.js && node scripts/test-copilot-cli.js && node scripts/test-sync-bcquality.js"
+    "test": "node scripts/test-xlf-status.js && node scripts/test-copilot-cli.js && node scripts/test-sync-bcquality.js && node scripts/test-business-central-mcp.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

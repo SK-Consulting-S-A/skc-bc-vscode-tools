@@ -2,6 +2,12 @@
 
 All notable changes to the "SKC Workstation Tools" extension will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- A native MCP server definition provider for Microsoft's hosted Business Central endpoint in `skc.lu`. VS Code prompts for routing values and owns the Microsoft OAuth/PKCE sign-in, so credentials and access tokens never enter extension inputs or source control.
+
 ## [3.4.1] - 2026-12-03
 
 ### Removed
