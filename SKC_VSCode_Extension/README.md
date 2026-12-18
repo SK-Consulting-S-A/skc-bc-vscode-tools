@@ -7,6 +7,7 @@ Install from the [Visual Studio Marketplace](https://marketplace.visualstudio.co
 ## What you get
 
 - **Fork Copilot Chat** — focus any earlier request or response, then run **SKC: Fork Copilot Chat at Focused Message** to continue in a separate native chat session.
+- **Business Central MCP provider** — exposes Microsoft's hosted Business Central MCP tools to Agent mode for the fixed `skc.lu` tenant. VS Code prompts for the environment, company, optional MCP configuration, and Microsoft sign-in; VS Code owns the OAuth/PKCE flow, so passwords and access tokens never enter extension inputs or source control.
 - **Copilot AI for AL** — BC subagents (research, architecture, logic, UI, review, tests, translation, CAL conversion, control add-ins) and skills (`bc-orchestration`, `bc-object-id-reservation`, `bc-agent-sdk`, `bc-migration`, `bc-word-layout`, `bc-control-addin`, `mermaid-to-word`).
 - **One workstation profile** — AL, Web/Python, and Power Platform/BI tooling, settings, MCP servers, skills, and agents all apply together to your default profile.
 - **Office and document work** — `docx`, `pptx` and `xlsx` skills plus `mermaid-to-word`, `applying-brand-guidelines` and `frontend-slides` for reports, decks and workbooks.
@@ -46,6 +47,14 @@ The extension declares support for the VS Code **Agents** window, so the SKC the
 3. Continue in the new chat. The original conversation remains unchanged.
 
 This command uses VS Code's native session fork when the installed VS Code version provides it. Older versions show an update message instead of copying chat data through an unsupported storage API.
+
+### Business Central MCP
+
+1. Open Copilot Chat in Agent mode and enable the **SKC Business Central MCP (skc.lu)** server under **Configure tools**.
+2. When VS Code starts the server, enter the Business Central environment, company, and optional MCP configuration. The tenant is fixed to `skc.lu`.
+3. Complete the Microsoft sign-in displayed by VS Code. Authentication uses the standard MCP OAuth/PKCE flow owned by VS Code; this extension never receives, logs, or stores your password or access token.
+
+The provider exposes the selected Business Central MCP configuration's tools directly to the language model. Non-ASCII company and configuration names are encoded using the Business Central MCP header format. `SKC: Apply Presets` keeps the static `businesscentral` entry for standalone Copilot CLI, but removes it from VS Code when the native provider is available to avoid duplicate tool sets.
 
 ### Presets, extensions, and AI
 

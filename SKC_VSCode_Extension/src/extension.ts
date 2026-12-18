@@ -21,6 +21,7 @@ import {
   CancellationTokenSource
 } from "vscode";
 import type { SourceFileItem, TargetLanguageItem } from "./translationsView";
+import { registerBusinessCentralMcpProvider } from "./businessCentralMcpProvider";
 // Heavy modules (translationsView, translationService, translationTools) are loaded lazily in setImmediate
 // so activation returns quickly and "Activating..." does not hang.
 
@@ -29,10 +30,13 @@ const STATE_KEY = "skc.presetsApplied";
 const STATE_VERSION_KEY = "skc.presetsVersion";
 const STATE_NEWS_SHOWN_KEY = "skc.newsShownForVersion";
 const STATE_LAST_EXTENSION_IDS_KEY = "skc.lastAppliedExtensionIds";
+let nativeBusinessCentralMcpProviderAvailable = false;
 
 export async function activate(context: ExtensionContext): Promise<void> {
   const channel = window.createOutputChannel(OUTPUT_CHANNEL_NAME);
   context.subscriptions.push(channel);
+  nativeBusinessCentralMcpProviderAvailable =
+    registerBusinessCentralMcpProvider(context, channel);
 
   const currentVersion = (context.extension?.packageJSON?.version as string | undefined) ?? "unknown";
   channel.appendLine("=".repeat(60));
@@ -442,12 +446,15 @@ async function applyPresets(
     channel.appendLine(`[SKC] Skipping preset MCP server "${id}" — its url is an unreplaced placeholder and would break MCP discovery.`);
     return false;
   });
+  const vscodeMcpServers = nativeBusinessCentralMcpProviderAvailable
+    ? mcpServers?.filter(server => !isBusinessCentralPresetServer(server))
+    : mcpServers;
   const extraExtensions = await readExtensionsFile(extensionsPath, context, channel);
 
   const settingsToApply = settings ? { ...settings } : {};
   channel.appendLine(`[SKC] Loaded ${Object.keys(settingsToApply).length} settings from preset file.`);
   const removeMcpsNotInPreset = cfg.get<boolean>("removeMcpsNotInPreset", true);
-  const mcpServersToApply = resolveMcpServersToApply(mcpServers, removeMcpsNotInPreset, channel);
+  const mcpServersToApply = resolveMcpServersToApply(vscodeMcpServers, removeMcpsNotInPreset, channel);
   if (mcpServersToApply !== undefined) {
     settingsToApply["mcp.servers"] = mcpServersArrayToObject(mcpServersToApply);
     channel.appendLine(`[SKC] Set mcp.servers to ${mcpServersToApply.length} server(s) as object (preset only: ${removeMcpsNotInPreset}).`);
@@ -1254,6 +1261,9 @@ async function writeVSCodeMcpFileIfNeeded(
         } else if (usesRetiredPackage(val)) {
           delete existingServers[key];
           channel.appendLine(`[SKC] VS Code mcp.json: removed "${key}" — it runs a retired package; replaced by the preset's official server.`);
+        } else if (nativeBusinessCentralMcpProviderAvailable && isBusinessCentralPresetServer(val)) {
+          delete existingServers[key];
+          channel.appendLine(`[SKC] VS Code mcp.json: removed "${key}" — the native SKC Business Central MCP provider owns this connection.`);
         }
       }
     }
@@ -1367,6 +1377,11 @@ function hasUnusableUrl(entry: unknown): boolean {
   } catch {
     return true;
   }
+}
+
+function isBusinessCentralPresetServer(entry: unknown): boolean {
+  if (!isRecord(entry)) return false;
+  return entry.url === "https://mcp.businesscentral.dynamics.com";
 }
 
 // Superseded by Microsoft's hosted Business Central MCP server (https://mcp.businesscentral.dynamics.com).
