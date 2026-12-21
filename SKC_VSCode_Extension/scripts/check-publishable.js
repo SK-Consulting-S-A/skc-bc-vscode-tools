@@ -24,6 +24,7 @@ const PUBLISHABLE_SKILLS = new Set([
     "bc-agent-sdk",
     "bc-control-addin",
     "bc-migration",
+    "bc-object-id-reservation",
     "bc-orchestration",
     "bc-word-layout",
     "bcquality",
