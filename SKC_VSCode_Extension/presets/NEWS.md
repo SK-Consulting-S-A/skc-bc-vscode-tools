@@ -1,6 +1,10 @@
 # 📰 SKC Workstation Tools - What's New
 
-## Version 3.4.1 - Latest Release
+## Version 3.5.1 - Latest Release
+
+Translation Jobs now refresh immediately when a background Azure translation starts or changes. French and German translations appear as separate jobs, can be tracked in parallel, and can be cancelled independently.
+
+## Version 3.4.1
 
 **SKC: Apply Presets** no longer writes Object ID Ninja settings. Behind the scenes, the extension's build tooling was updated.
 
