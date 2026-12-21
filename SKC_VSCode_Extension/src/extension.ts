@@ -329,9 +329,9 @@ export async function activate(context: ExtensionContext): Promise<void> {
           translationsProvider.refresh();
         }
       ));
-      context.subscriptions.push(commands.registerCommand("skc.refreshTranslations", () => {
+      context.subscriptions.push(commands.registerCommand("skc.refreshTranslations", async () => {
         translationsProvider.refresh();
-        jobsProvider.refresh();
+        await jobsProvider.refreshFromServer();
       }));
       context.subscriptions.push(commands.registerCommand(
         "skc.openTransUnit",

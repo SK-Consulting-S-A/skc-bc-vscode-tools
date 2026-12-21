@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import * as fs from "fs/promises";
 import * as path from "path";
 import { getTranslationStatsFromContent, getTranslationUnitStatus, hasTranslatableSource, isCompletedTranslation } from "./xlfStatus";
-import { refreshTrackedJobStatuses, TrackedTranslationJob } from "./translationService";
+import { getTrackedJobs, onDidChangeTrackedJobs, refreshTrackedJobStatuses, TrackedTranslationJob } from "./translationService";
 
 export interface TranslationStats {
     total: number;
@@ -465,25 +465,38 @@ export class TranslationJobsProvider implements vscode.TreeDataProvider<Translat
     private _onDidChangeTreeData = new vscode.EventEmitter<TranslationJobItem | undefined | null | void>();
     readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
     private refreshTimer: NodeJS.Timeout | undefined;
+    private trackedJobsSubscription: vscode.Disposable | undefined;
 
     constructor() {
-        this.refreshTimer = setInterval(() => this.refresh(), 15000);
+        this.refreshTimer = setInterval(() => {
+            void this.refreshFromServer();
+        }, 15000);
+        this.trackedJobsSubscription = onDidChangeTrackedJobs(() => this.refresh());
     }
 
     getTreeItem(element: TranslationJobItem): vscode.TreeItem {
         return element;
     }
 
-    async getChildren(): Promise<TranslationJobItem[]> {
-        const jobs = await refreshTrackedJobStatuses();
-        return jobs.map((job) => new TranslationJobItem(job));
+    getChildren(): TranslationJobItem[] {
+        return getTrackedJobs().map((job) => new TranslationJobItem(job));
     }
 
     refresh(): void {
         this._onDidChangeTreeData.fire();
     }
 
+    async refreshFromServer(): Promise<void> {
+        try {
+            await refreshTrackedJobStatuses();
+        } finally {
+            this.refresh();
+        }
+    }
+
     dispose(): void {
         if (this.refreshTimer) clearInterval(this.refreshTimer);
+        this.trackedJobsSubscription?.dispose();
+        this._onDidChangeTreeData.dispose();
     }
 }

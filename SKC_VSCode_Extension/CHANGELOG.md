@@ -2,6 +2,12 @@
 
 All notable changes to the "SKC Workstation Tools" extension will be documented in this file.
 
+## [3.5.1] - 2026-12-21
+
+### Fixed
+
+- Translation Jobs now refresh immediately when parallel translation jobs are added, updated, completed, or removed, so French and German translations can be tracked and cancelled independently.
+
 ## [3.4.1] - 2026-12-03
 
 ### Removed

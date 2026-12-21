@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/SK-Consulting-S-A/skc-bc-vscode-tools/main/SKC_VSCode_Extension/skills/bc-object-id-reservation/assets/reservation-file.schema.json",
+  "title": "AL Object ID Reservation Hints",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "reservations"],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "reservations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestKey",
+          "status",
+          "sourceRepository",
+          "sourceBranch",
+          "projectPath",
+          "appId",
+          "purpose",
+          "createdAtUtc",
+          "claims"
+        ],
+        "properties": {
+          "requestKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "reservationReference": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "status": {
+            "enum": ["pending", "held", "failed"]
+          },
+          "sourceRepository": {
+            "type": "string",
+            "pattern": "^[^/\\s]+/[^/\\s]+$",
+            "maxLength": 250
+          },
+          "sourceBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "projectPath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "appId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "suffix": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "claims": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["claimKey", "objectType"],
+              "properties": {
+                "claimKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "objectType": {
+                  "enum": [
+                    "Table",
+                    "TableExtension",
+                    "Page",
+                    "PageExtension",
+                    "Codeunit",
+                    "Report",
+                    "ReportExtension",
+                    "Query",
+                    "XmlPort",
+                    "Enum",
+                    "EnumExtension",
+                    "PermissionSet",
+                    "PermissionSetExtension"
+                  ]
+                },
+                "objectId": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
