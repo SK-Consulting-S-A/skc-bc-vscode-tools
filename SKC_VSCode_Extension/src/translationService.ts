@@ -50,6 +50,8 @@ const TRACKED_JOBS_STATE_KEY = "skc.translationTrackedJobs";
 // Tracked in-memory/workspace jobs registry
 const trackedJobs = new Map<string, TrackedTranslationJob>();
 let trackedJobsState: vscode.Memento | undefined;
+const trackedJobsChanged = new vscode.EventEmitter<void>();
+export const onDidChangeTrackedJobs = trackedJobsChanged.event;
 
 class RestartTranslationError extends Error {
     constructor() {
@@ -94,14 +96,16 @@ export function getTrackedJob(targetFilePath: string, targetLanguage: string): T
     return trackedJobs.get(getJobKey(targetFilePath, targetLanguage));
 }
 
-export function setTrackedJob(job: TrackedTranslationJob): void {
+export function setTrackedJob(job: TrackedTranslationJob, notify = true): void {
     trackedJobs.set(getJobKey(job.targetFilePath, job.targetLanguage), job);
     persistTrackedJobs();
+    if (notify) trackedJobsChanged.fire();
 }
 
 export function removeTrackedJob(targetFilePath: string, targetLanguage: string): void {
-    trackedJobs.delete(getJobKey(targetFilePath, targetLanguage));
+    const removed = trackedJobs.delete(getJobKey(targetFilePath, targetLanguage));
     persistTrackedJobs();
+    if (removed) trackedJobsChanged.fire();
 }
 
 export async function refreshTrackedJobStatuses(channel?: vscode.OutputChannel): Promise<TrackedTranslationJob[]> {
@@ -113,7 +117,7 @@ export async function refreshTrackedJobStatuses(channel?: vscode.OutputChannel):
             const progress = response.progress as TrackedTranslationJob["progress"] | undefined;
             if (progress) job.progress = progress;
             job.updatedAt = Date.now();
-            setTrackedJob(job);
+            setTrackedJob(job, false);
         } catch (error) {
             channel?.appendLine(`[SKC] Could not refresh job ${job.jobId}: ${error instanceof Error ? error.message : String(error)}`);
         }
