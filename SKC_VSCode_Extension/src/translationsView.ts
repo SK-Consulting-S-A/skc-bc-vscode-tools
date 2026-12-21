@@ -469,7 +469,7 @@ export class TranslationJobsProvider implements vscode.TreeDataProvider<Translat
 
     constructor() {
         this.refreshTimer = setInterval(() => {
-            void refreshTrackedJobStatuses().finally(() => this.refresh());
+            void this.refreshFromServer();
         }, 15000);
         this.trackedJobsSubscription = onDidChangeTrackedJobs(() => this.refresh());
     }
@@ -484,6 +484,14 @@ export class TranslationJobsProvider implements vscode.TreeDataProvider<Translat
 
     refresh(): void {
         this._onDidChangeTreeData.fire();
+    }
+
+    async refreshFromServer(): Promise<void> {
+        try {
+            await refreshTrackedJobStatuses();
+        } finally {
+            this.refresh();
+        }
     }
 
     dispose(): void {
