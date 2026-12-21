@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import * as fs from "fs/promises";
 import * as path from "path";
 import { getTranslationStatsFromContent, getTranslationUnitStatus, hasTranslatableSource, isCompletedTranslation } from "./xlfStatus";
-import { onDidChangeTrackedJobs, refreshTrackedJobStatuses, TrackedTranslationJob } from "./translationService";
+import { getTrackedJobs, onDidChangeTrackedJobs, refreshTrackedJobStatuses, TrackedTranslationJob } from "./translationService";
 
 export interface TranslationStats {
     total: number;
@@ -468,7 +468,9 @@ export class TranslationJobsProvider implements vscode.TreeDataProvider<Translat
     private trackedJobsSubscription: vscode.Disposable | undefined;
 
     constructor() {
-        this.refreshTimer = setInterval(() => this.refresh(), 15000);
+        this.refreshTimer = setInterval(() => {
+            void refreshTrackedJobStatuses().finally(() => this.refresh());
+        }, 15000);
         this.trackedJobsSubscription = onDidChangeTrackedJobs(() => this.refresh());
     }
 
@@ -476,9 +478,8 @@ export class TranslationJobsProvider implements vscode.TreeDataProvider<Translat
         return element;
     }
 
-    async getChildren(): Promise<TranslationJobItem[]> {
-        const jobs = await refreshTrackedJobStatuses();
-        return jobs.map((job) => new TranslationJobItem(job));
+    getChildren(): TranslationJobItem[] {
+        return getTrackedJobs().map((job) => new TranslationJobItem(job));
     }
 
     refresh(): void {

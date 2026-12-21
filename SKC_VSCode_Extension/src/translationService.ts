@@ -113,11 +113,17 @@ export async function refreshTrackedJobStatuses(channel?: vscode.OutputChannel):
     await Promise.all(jobs.map(async (job) => {
         try {
             const response = await httpGet(job.statusUrl) as Record<string, unknown>;
-            job.status = String(response.status ?? job.status);
+            const currentJob = getTrackedJob(job.targetFilePath, job.targetLanguage);
+            if (!currentJob || currentJob.jobId !== job.jobId) return;
+
+            const status = String(response.status ?? currentJob.status);
             const progress = response.progress as TrackedTranslationJob["progress"] | undefined;
-            if (progress) job.progress = progress;
-            job.updatedAt = Date.now();
-            setTrackedJob(job, false);
+            setTrackedJob({
+                ...currentJob,
+                status,
+                progress: progress ?? currentJob.progress,
+                updatedAt: Date.now()
+            }, false);
         } catch (error) {
             channel?.appendLine(`[SKC] Could not refresh job ${job.jobId}: ${error instanceof Error ? error.message : String(error)}`);
         }
